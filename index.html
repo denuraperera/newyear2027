@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year 2027!</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="A special 2027 New Year wish for you 🎆">
+<meta property="og:description" content="සුභ නව වසරක් වේවා 2027! Tap to open your card.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Poppins:wght@300;500;600&family=Noto+Sans+Sinhala:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  [hidden]{display:none!important}
+  body{min-height:100vh;font-family:Poppins,'Noto Sans Sinhala',sans-serif;color:#f6efd9;
+    background:radial-gradient(ellipse at 50% 0,#1b2f6b,#0a1440 45%,#040820 100%) fixed}
+  canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+  .cinzel{font-family:'Cinzel Decorative',serif}
+  .script{font-family:'Great Vibes',cursive}
+  .gold{background:linear-gradient(100deg,#9c7425,#f7e08a 25%,#fff6c9 40%,#c99b37 60%,#f7e08a 80%,#9c7425);
+    background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:-250% 0}}
+  .btn-gold{background:linear-gradient(135deg,#f7e08a,#c99b37);color:#0a1440;font-weight:600}
+  .field{background:#0d1a4a;border:1px solid #c99b3780;color:#fff}
+
+  .scene{perspective:1200px}
+  .envelope{position:relative;width:min(88vw,380px);aspect-ratio:4/3;cursor:pointer;transform-style:preserve-3d;
+    border-radius:14px;background:#132563;border:1px solid #c99b37;box-shadow:0 30px 60px #000a,0 0 50px #c99b3740;
+    animation:float 5s ease-in-out infinite;transition:transform .8s,opacity .8s}
+  @keyframes float{50%{transform:translateY(-12px) rotateX(6deg) rotateY(-6deg)}}
+  .flap{position:absolute;inset:0 0 auto;height:58%;background:linear-gradient(#24408f,#172c70);
+    clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:2}
+  .seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;
+    display:grid;place-items:center;z-index:3;box-shadow:0 6px 16px #0008,inset 0 0 0 5px #a87f2a}
+  .envelope.open{animation:none;transform:rotateY(180deg) scale(.4);opacity:0}
+  .envelope.open .flap{transform:rotateX(180deg)}
+  .card{border:1px solid #c99b37;outline:1px solid #c99b3766;outline-offset:6px;background:#08113ae6;
+    box-shadow:0 30px 80px #000a;animation:reveal 1.2s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes reveal{from{opacity:0;transform:perspective(1200px) rotateX(-70deg) scale(.7)}}
+  .welcome{animation:glow 1.6s ease-in-out infinite alternate}
+  @keyframes glow{from{box-shadow:0 0 8px #f7e08a80}to{box-shadow:0 0 30px #f7e08a}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="flex items-center justify-center p-5">
+<canvas id="sky"></canvas>
+<button id="mute" class="fixed top-3 right-3 z-30 w-11 h-11 rounded-full field text-xl" aria-label="Turn sound off">🔊</button>
+
+<!-- Quick Send Dashboard (?send=true) -->
+<main id="dashboard" class="w-full max-w-md self-start relative z-30" hidden>
+  <h1 class="cinzel gold text-3xl text-center font-bold mb-1">Quick Send</h1>
+  <p class="text-center text-sm opacity-70 mb-5">Tap a button, pick the contact, hit send.</p>
+  <div class="flex gap-2 mb-5">
+    <input id="extra" class="field flex-1 min-w-0 rounded-xl px-4 py-3" placeholder="Someone else's name" maxlength="40">
+    <button id="add" class="btn-gold rounded-xl px-4">+ Add Extra Name</button>
+  </div>
+  <ul id="list" class="space-y-3"></ul>
+</main>
+
+<!-- Ask for a name -->
+<section id="ask" class="text-center w-full max-w-sm" hidden>
+  <h1 class="cinzel gold text-4xl font-bold mb-6">2027</h1>
+  <p class="mb-4">Enter your name to open your wish</p>
+  <input id="visitor" class="field w-full rounded-xl px-4 py-3 text-center mb-3" placeholder="Your name" maxlength="40">
+  <button id="go" class="btn-gold w-full rounded-xl py-3">Show my card</button>
+</section>
+
+<!-- Sealed envelope -->
+<section id="sealed" class="scene flex flex-col items-center text-center" hidden>
+  <p class="script gold text-3xl mb-1">A Special 2027 New Year Wish for</p>
+  <h1 id="sealName" class="cinzel gold text-3xl font-bold mb-10 break-words max-w-[90vw]"></h1>
+  <button id="envelope" class="envelope" aria-label="Open your card">
+    <span class="flap"></span>
+    <span class="seal btn-gold cinzel text-2xl">27</span>
+  </button>
+  <p class="mt-8 tracking-wide">Tap to Open</p>
+</section>
+
+<!-- Greeting card -->
+<article id="greeting" class="card rounded-3xl w-full max-w-lg text-center px-6 py-10 relative z-10" hidden>
+  <p class="script gold text-4xl">Dear <span id="cardName"></span>,</p>
+  <h1 class="cinzel gold font-black text-4xl sm:text-5xl leading-tight my-5">Happy New Year<br>2027!</h1>
+  <p class="text-xl sm:text-2xl font-bold text-[#f7e08a] mb-6">සුභ නව වසරක් වේවා 2027!</p>
+  <div id="countdown" class="flex justify-center gap-2 mb-6" aria-label="Countdown to 2027"></div>
+  <p class="font-light leading-relaxed">May 2027 fill your days with happiness and your home with good health. May every dream you have been working for find its way to success, and may you always have people beside you who make the journey bright.</p>
+  <p class="mt-8 text-sm opacity-70">With warm wishes, from</p>
+  <p id="sender" class="script gold text-4xl"></p>
+  <p class="mt-8 text-sm opacity-80">Tap Anywhere for Fireworks 🎆</p>
+</article>
+
+<script>
+// ===== EDIT THESE =====
+const friendsList = ["Kasun", "Nethmi", "Saduni Perera", "Amal", "Kavindu"];
+const senderName = "Your Name";
+// ======================
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const show = id => ['dashboard','ask','sealed','greeting'].forEach(s => $(s).hidden = s !== id);
+const onEnter = (input, fn) => input.addEventListener('keydown', e => e.key === 'Enter' && fn());
+
+function waLink(name) {
+  const link = `${location.origin}${location.pathname}?name=${encodeURIComponent(name)}`;
+  const msg = `🎉 ${name}, I have a special 2027 New Year wish for you!\nසුභ නව වසරක් වේවා! ✨\nOpen your card: ${link}`;
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+}
+
+function addRow(name, top) {
+  const li = document.createElement('li');
+  li.className = 'flex items-center justify-between gap-3 rounded-2xl p-4 bg-white/10 border border-[#c99b37]/40';
+  const label = document.createElement('span');
+  label.className = 'text-lg font-semibold min-w-0 break-words';
+  label.textContent = name;
+  const a = document.createElement('a');
+  a.className = 'shrink-0 rounded-xl px-4 py-3 text-sm font-semibold bg-[#25D366] text-[#04210f]';
+  a.href = waLink(name); a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = 'Send on WhatsApp 📲';
+  li.append(label, a);
+  $('list')[top ? 'prepend' : 'append'](li);
+}
+
+function addExtra() {
+  const name = $('extra').value.trim();
+  if (name) { addRow(name, true); $('extra').value = ''; }
+}
+
+function prepare(name) {
+  $('sealName').textContent = $('cardName').textContent = name;
+  show('sealed');
+}
+
+// ---------- Sound: fireworks.mp3 drives the fireworks ----------
+const track = new Audio('./fireworks.mp3');
+track.loop = true;
+track.preload = 'auto';
+let audio, analyser, gain, bins, muted = false, average = 0, previous = 0, lastBurst = 0, noTrack = false;
+
+function fallback() {  // no usable sound file: still show a few fireworks
+  if (noTrack) return;
+  noTrack = true;
+  for (let i = 0; i < 6; i++) setTimeout(launch, i * 450);
+}
+
+function startSound() {  // must be called from a tap
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return fallback();
+  if (!audio) {
+    audio = new AC();
+    analyser = audio.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = .2;
+    bins = new Uint8Array(analyser.frequencyBinCount);
+    gain = audio.createGain();  // after the analyser, so muting keeps the visuals in sync
+    gain.gain.value = muted ? 0 : 1;
+    audio.createMediaElementSource(track).connect(analyser);
+    analyser.connect(gain).connect(audio.destination);
+  }
+  audio.resume();
+  track.play().catch(fallback);
+}
+
+function listen(now) {
+  if (!analyser || track.paused) return;
+  analyser.getByteFrequencyData(bins);
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += bins[i];  // bass and low-mids, up to about 2 kHz
+  const level = sum / (12 * 255);
+  const spike = level > .2 && level > average * 1.25 + .03 && level - previous > .04;
+  if (spike && now - lastBurst > 180 && !$('greeting').hidden) {
+    lastBurst = now;
+    explode({x: W * (.12 + Math.random() * .76), ty: H * (.08 + Math.random() * .47),
+      hue: [45, 330, 190, 130, 270, 15][Math.random() * 6 | 0]});
+  }
+  average = average * .95 + level * .05;
+  previous = level;
+}
+
+function buzz() {
+  try { if (navigator.vibrate) navigator.vibrate([120, 40, 60]); } catch (e) {}
+}
+
+// ---------- Canvas: gold dust + fireworks ----------
+const canvas = $('sky'), ctx = canvas.getContext('2d');
+let W, H, rockets = [], sparks = [];
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * d; canvas.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const dust = Array.from({length: 60}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, s: Math.random() * .0006 + .0002}));
+
+function launch(x = W * (.15 + Math.random() * .7), y = H * (.1 + Math.random() * .35)) {
+  rockets.push({x, y: H, ty: y, hue: [45, 330, 190, 130, 270, 15][Math.random() * 6 | 0]});
+}
+function explode(r) {
+  buzz();
+  for (let i = 0; i < 80; i++) {
+    const a = Math.random() * Math.PI * 2, v = Math.sqrt(Math.random()) * 6;
+    sparks.push({x: r.x, y: r.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: r.hue});
+  }
+}
+function line(x1, y1, x2, y2, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+let last = performance.now();
+function frame(t) {
+  const step = Math.min(Math.max((t - last) / 16.7, 0), 3);
+  last = t;
+  listen(t);
+  ctx.clearRect(0, 0, W, H);
+  dust.forEach(p => {
+    p.y = (p.y - p.s + 1) % 1;
+    ctx.fillStyle = `rgba(247,224,138,${.3 + .3 * Math.sin(t / 600 + p.x * 20)})`;
+    ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 7); ctx.fill();
+  });
+  rockets = rockets.filter(r => {
+    r.y = Math.max(r.y - 11 * step, r.ty);
+    line(r.x, r.y, r.x, r.y + 28, `hsl(${r.hue} 100% 75%)`, 2.5);
+    if (r.y > r.ty) return true;
+    explode(r); return false;
+  });
+  sparks = sparks.filter(s => {
+    s.vx *= .97; s.vy = s.vy * .97 + .07;
+    s.x += s.vx; s.y += s.vy; s.life -= .013;
+    line(s.x, s.y, s.x - s.vx * 4, s.y - s.vy * 4, `hsla(${s.hue},100%,70%,${Math.max(s.life, 0)})`, 2);
+    return s.life > 0;
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- Flow ----------
+$('envelope').onclick = e => {
+  e.stopPropagation();
+  $('envelope').disabled = true;
+  $('envelope').classList.add('open');
+  startSound();
+  setTimeout(() => {
+    show('greeting');
+    if (track.error) fallback();
+  }, 750);
+};
+addEventListener('click', e => {
+  if (!$('dashboard').hidden || e.target.closest('button, input, a')) return;
+  if (audio) audio.resume();
+  launch(e.clientX, e.clientY);
+});
+
+$('mute').onclick = () => {
+  muted = !muted;
+  if (gain) gain.gain.value = muted ? 0 : 1;
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+};
+
+// ---------- Countdown (visitor's local time) ----------
+const newYear = new Date(2027, 0, 1).getTime();
+let timer;
+function tick() {
+  const left = Math.ceil((newYear - Date.now()) / 1000);
+  if (left <= 0) {
+    clearInterval(timer);
+    $('countdown').innerHTML = '<span class="welcome btn-gold rounded-full px-5 py-2">🎉 WELCOME 2027! 🎉</span>';
+    return;
+  }
+  const parts = [['Days', left / 86400], ['Hours', left / 3600 % 24], ['Minutes', left / 60 % 60], ['Seconds', left % 60]];
+  $('countdown').innerHTML = parts.map(([label, v]) =>
+    `<div class="field rounded-xl w-16 py-2"><b class="block text-xl tabular-nums">${String(Math.floor(v)).padStart(2, '0')}</b><span class="text-[10px] opacity-70">${label}</span></div>`).join('');
+}
+timer = setInterval(tick, 1000);
+tick();
+
+$('sender').textContent = senderName;
+const name = (params.get('name') || '').trim().slice(0, 40);  // already URL-decoded
+
+if (params.get('send') === 'true') {
+  friendsList.forEach(n => addRow(n));
+  $('add').onclick = addExtra;
+  onEnter($('extra'), addExtra);
+  show('dashboard');
+  $('mute').hidden = true;
+} else if (name) {
+  prepare(name);
+} else {
+  const go = () => { const n = $('visitor').value.trim(); if (n) prepare(n); };
+  $('go').onclick = go;
+  onEnter($('visitor'), go);
+  show('ask');
+}
+</script>
+</body>
+</html>
